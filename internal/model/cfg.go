@@ -7,10 +7,11 @@ import (
 )
 
 type Config struct {
-	ProjectName  string                   `yaml:"project_name"`
-	PkgPath      string                   `yaml:"pkg_path"`
-	PkgName      string                   `yaml:"pkg_name"`
-	OutputFile   string                   `yaml:"output_file"`
+	ProjectName  string
+	PkgPath      string
+	PkgName      string
+	OutputFile   string
+	Vars         []any
 	StringVars   map[string]string        `yaml:"string_vars"`
 	DurationVars map[string]time.Duration `yaml:"duration_vars"`
 	IntVars      map[string]int           `yaml:"int_vars"`

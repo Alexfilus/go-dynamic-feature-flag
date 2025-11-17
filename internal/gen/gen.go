@@ -1,12 +1,11 @@
 package gen
 
 import (
+	"go/format"
 	"log"
 	"os"
 	"strconv"
 	"strings"
-
-	"go/format"
 
 	"github.com/iancoleman/strcase"
 
@@ -163,6 +162,39 @@ func Gen(cfg model.Config) error {
 
 	b.WriteString("\t}\n}\n")
 
+	// Add helper functions if int or bool vars exist
+	if len(cfg.IntVars) > 0 {
+		b.WriteString("\nfunc (c *DynamicConfig) getInt(ctx context.Context, key string) (int, error) {\n")
+		b.WriteString("\tresp, err := c.client.DoCache(\n")
+		b.WriteString("\t\tctx,\n")
+		b.WriteString("\t\tc.client.B().Get().Key(key).Cache(),\n")
+		b.WriteString("\t\ttime.Minute,\n")
+		b.WriteString("\t).ToString()\n")
+		b.WriteString("\tif err != nil {\n")
+		b.WriteString("\t\treturn 0, err\n")
+		b.WriteString("\t}\n\n")
+		b.WriteString("\trespInt, err := strconv.Atoi(resp)\n")
+		b.WriteString("\tif err != nil {\n")
+		b.WriteString("\t\treturn 0, err\n")
+		b.WriteString("\t}\n\n")
+		b.WriteString("\treturn respInt, nil\n")
+		b.WriteString("}\n")
+	}
+
+	if len(cfg.BoolVars) > 0 {
+		b.WriteString("\nfunc (c *DynamicConfig) getBool(ctx context.Context, key string) (bool, error) {\n")
+		b.WriteString("\tresp, err := c.client.DoCache(\n")
+		b.WriteString("\t\tctx,\n")
+		b.WriteString("\t\tc.client.B().Get().Key(key).Cache(),\n")
+		b.WriteString("\t\ttime.Minute,\n")
+		b.WriteString("\t).ToString()\n")
+		b.WriteString("\tif err != nil {\n")
+		b.WriteString("\t\treturn false, err\n")
+		b.WriteString("\t}\n\n")
+		b.WriteString("\treturn resp == \"true\", nil\n")
+		b.WriteString("}\n")
+	}
+
 	for k := range cfg.StringVars {
 		key := cfg.ToConstStr(k)
 		fieldName := strcase.ToLowerCamel(k)
@@ -206,11 +238,9 @@ func Gen(cfg model.Config) error {
 
 		b.WriteString("\nfunc (c *DynamicConfig) " + title + "(ctx context.Context) int {\n\t")
 		b.WriteString("if c.client == nil {\n\t\treturn c." + fieldName + "\n\t}\n\n")
-		b.WriteString("resp, err := c.client.DoCache(\n\t\tctx,\n\t\tc.client.B().Get().Key(" + key + ").Cache(),\n\t\ttime.Minute,\n\t).ToString()\n\n")
+		b.WriteString("\tval, err := c.getInt(ctx, " + key + ")\n")
 		b.WriteString("\tif err != nil {\n\t\treturn c." + fieldName + "\n\t}\n\n")
-		b.WriteString("\trespInt, err := strconv.Atoi(resp)\n")
-		b.WriteString("\tif err != nil {\n\t\treturn c." + fieldName + "\n\t}\n\n")
-		b.WriteString("\tc." + fieldName + " = respInt\n")
+		b.WriteString("\tc." + fieldName + " = val\n")
 		b.WriteString("\treturn c." + fieldName + "\n}\n")
 
 		b.WriteString("\nfunc (c *DynamicConfig) Set" + title + "(value int) *DynamicConfig {\n\t")
@@ -226,9 +256,9 @@ func Gen(cfg model.Config) error {
 		title := strcase.ToCamel(k)
 		b.WriteString("\nfunc (c *DynamicConfig) " + title + "(ctx context.Context) bool {\n\t")
 		b.WriteString("if c.client == nil {\n\t\treturn c." + fieldName + "\n\t}\n\n")
-		b.WriteString("resp, err := c.client.DoCache(\n\t\tctx,\n\t\tc.client.B().Get().Key(" + key + ").Cache(),\n\t\ttime.Minute,\n\t).ToString()\n\n")
+		b.WriteString("\tval, err := c.getBool(ctx, " + key + ")\n")
 		b.WriteString("\tif err != nil {\n\t\treturn c." + fieldName + "\n\t}\n\n")
-		b.WriteString("\tc." + fieldName + " = resp == \"true\"\n")
+		b.WriteString("\tc." + fieldName + " = val\n")
 		b.WriteString("\treturn c." + fieldName + "\n}\n")
 
 		b.WriteString("\nfunc (c *DynamicConfig) Set" + title + "(value bool) *DynamicConfig {\n\t")
