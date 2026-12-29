@@ -1,6 +1,6 @@
 module github.com/alexfilus/go-dynamic-feature-flag
 
-go 1.22
+go 1.26
 
 require (
 	github.com/iancoleman/strcase v0.3.0
