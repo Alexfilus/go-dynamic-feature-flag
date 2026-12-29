@@ -19,7 +19,7 @@ func TestGen(t *testing.T) {
 		wantErr bool
 	}{
 		{
-            name: "TestCase 1",
+			name: "TestCase 1",
 			args: args{
 				cfg: model.Config{
 					ProjectName: "test-project",
@@ -47,47 +47,47 @@ func TestGen(t *testing.T) {
 			wantErr: false,
 		},
 		{
-            name: "TestCase 2",
+			name: "TestCase 2",
 			args: args{
 				cfg: model.Config{
-					ProjectName: "mega-pay-master",
+					ProjectName: "my-service",
 					PkgPath:     "internal/api/rest",
 					PkgName:     "rest",
 					OutputFile:  "server_cfg.go",
 					BoolVars: map[string]bool{
-						"wbxCheckRids":   true,
-						"forceDiscount":  false,
-						"enableDiscount": true,
+						"checkOrders": true,
+						"forcePromo":  false,
+						"enablePromo": true,
 					},
 				},
 			},
 			wantErr: false,
 		},
 		{
-            name: "TestCase 3",
+			name: "TestCase 3",
 			args: args{
 				cfg: model.Config{
-					ProjectName: "mega-pay-master",
-					PkgPath:     "internal/service/position",
-					PkgName:     "position",
+					ProjectName: "my-service",
+					PkgPath:     "internal/service/order",
+					PkgName:     "order",
 					OutputFile:  "service_cfg.go",
 					BoolVars: map[string]bool{
-						"forceSkipCB": false,
+						"skipCache": false,
 					},
 				},
 			},
 			wantErr: false,
 		},
 		{
-            name: "TestCase 4",
+			name: "TestCase 4",
 			args: args{
 				cfg: model.Config{
-					ProjectName: "mega-pay-master",
-					PkgPath:     "internal/featurebalancer",
-					PkgName:     "featurebalancer",
-					OutputFile:  "balancer_cfg.go",
+					ProjectName: "my-service",
+					PkgPath:     "internal/features",
+					PkgName:     "features",
+					OutputFile:  "features_cfg.go",
 					IntVars: map[string]int{
-						"sbpWalletPercent": 0,
+						"newCheckoutPercent": 0,
 					},
 				},
 			},
